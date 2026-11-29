@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="Styles.css?v=27">
+<link rel="stylesheet" href="Styles.css?v=28">
 <link rel="preload" href="IMG/planeta-mantenimiento.png?v=2" as="image" type="image/png">
 <link rel="icon" href="img/icon-192.png">
 </head>
@@ -63,31 +63,25 @@
     <span class="isotipo" aria-hidden="true"></span>
     <span>© 2026 LoEntrego · Logística de última milla</span>
     <a href="mailto:contacto@loentrego.com">contacto@loentrego.com</a>
-    <button type="button" class="equipo-btn" id="equipo-btn" aria-haspopup="dialog">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
-      <span>Equipo</span>
-    </button>
+    <!-- Acceso del equipo: un candado casi invisible; al tocarlo se despliega el campo de la clave.
+         Con la clave, este navegador queda con un pase (12 h) y ve el sistema real. La clave no está
+         escrita en ningún archivo: aquí solo hay un hash para revisarla, y el pase que acepta Nginx
+         es otro hash que solo existe en el servidor. -->
+    <span class="equipo">
+      <button type="button" class="equipo-btn" id="equipo-btn" aria-expanded="false" aria-controls="equipo-form" aria-label="Acceso del equipo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+      </button>
+      <form class="equipo-form" id="equipo-form" autocomplete="off" novalidate hidden>
+        <input id="equipo-clave" type="password" placeholder="Clave" aria-label="Clave del equipo" autocomplete="current-password" spellcheck="false" autocapitalize="none">
+        <button type="submit" id="equipo-entrar" aria-label="Entrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </form>
+      <span class="equipo-error" id="equipo-error" role="alert"></span>
+    </span>
   </footer>
-
-  <!-- Acceso del equipo: con la clave, este navegador queda con un pase (12 h) y ve el sistema real.
-       La clave no está escrita en ningún archivo; aquí solo hay un hash para revisarla, y el pase que
-       acepta Nginx es otro hash que solo existe en el servidor. -->
-  <dialog class="equipo" id="equipo" aria-labelledby="equipo-t">
-    <form id="equipo-form" autocomplete="off" novalidate>
-      <h2 id="equipo-t">Acceso del equipo</h2>
-      <label for="equipo-clave">Clave</label>
-      <input id="equipo-clave" type="password" autocomplete="current-password" spellcheck="false" autocapitalize="none">
-      <p class="equipo-error" id="equipo-error" role="alert"></p>
-      <div class="equipo-acciones">
-        <button type="button" class="equipo-cerrar" id="equipo-cerrar">Cancelar</button>
-        <button type="submit" class="btn btn-primary" id="equipo-entrar"><span>Entrar</span></button>
-      </div>
-    </form>
-  </dialog>
 
 </main>
 
-<script src="Script.js?v=9"></script>
+<script src="Script.js?v=10"></script>
 <script src="Scripts/planeta.js?v=7" defer></script>
 </body>
 </html>

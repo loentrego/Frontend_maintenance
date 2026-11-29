@@ -30,10 +30,15 @@
   //  sistema real en vez de esta página (en web, app y admin, porque la cookie es de loentrego.com).
   const VERIFICA = '17f158cab1762e7a90df354f71ec388a0c6b91cae11855b4ff3c61ffa498f878';   // sha256('loentrego-verifica:' + clave)
   const sha256 = async (t) => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t))), (x) => x.toString(16).padStart(2, '0')).join('');
-  const dlg = $('equipo'), campo = $('equipo-clave'), err = $('equipo-error'), entrar = $('equipo-entrar');
+  const form = $('equipo-form'), campo = $('equipo-clave'), err = $('equipo-error'), entrar = $('equipo-entrar'), candado = $('equipo-btn');
   let fallos = 0, esperaHasta = 0;
-  $('equipo-btn')?.addEventListener('click', () => { err.textContent = ''; campo.value = ''; dlg.showModal(); campo.focus(); });
-  $('equipo-cerrar')?.addEventListener('click', () => dlg.close());
+  candado?.addEventListener('click', () => {
+    const abrir = form.hidden;
+    form.hidden = !abrir; candado.setAttribute('aria-expanded', String(abrir));
+    err.textContent = ''; campo.value = '';
+    if (abrir) campo.focus();
+  });
+  campo?.addEventListener('keydown', (e) => { if (e.key === 'Escape') candado.click(); });
   $('equipo-form')?.addEventListener('submit', async (e) => {
     e.preventDefault();
     if (Date.now() < esperaHasta) { err.textContent = 'Demasiados intentos. Espera un minuto.'; return; }
@@ -54,7 +59,7 @@
     campo.value = '';
     const dominio = location.hostname.endsWith('loentrego.com') ? '; domain=.loentrego.com' : '';
     document.cookie = `le_paso=${pase}; path=/; max-age=${12 * 3600}; samesite=lax${dominio}${location.protocol === 'https:' ? '; secure' : ''}`;
-    entrar.querySelector('span').textContent = 'Entrando…';
+    err.textContent = 'Entrando…'; err.classList.add('ok');
     setTimeout(() => window.location.reload(), 300);
   });
 
