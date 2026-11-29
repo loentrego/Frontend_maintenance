@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#120C52">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>LoEntrego — Acceso técnico</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="acceso.css?v=1">
+<link rel="icon" href="../img/icon-192.png">
+</head>
+<body>
+<!--
+  PROVISIONAL · Acceso del equipo técnico mientras un sitio está en mantenimiento.
+  Con la clave correcta, este navegador recibe un pase (cookie) que Nginx reconoce y lo deja
+  entrar a la web, la app y el admin aunque estén en "Volvemos pronto".
+  La clave no está escrita en ningún archivo: aquí solo hay un hash para revisarla, y el pase
+  que acepta Nginx es otro hash distinto que solo existe en el servidor.
+-->
+<main class="caja">
+  <img class="marca" src="../img/LoEntrego2026-wordmark.png" alt="LoEntrego" width="1383" height="374">
+
+  <section id="paso-clave" aria-labelledby="t1">
+    <p class="kicker">Acceso técnico</p>
+    <h1 id="t1">Entrar durante el mantenimiento</h1>
+    <p class="lead">Solo para el equipo técnico. Escribe la clave de acceso.</p>
+    <form id="form" autocomplete="off" novalidate>
+      <label for="clave">Clave</label>
+      <div class="campo">
+        <input id="clave" type="password" autocomplete="current-password" spellcheck="false" autocapitalize="none" required>
+        <button type="button" id="ver" aria-label="Mostrar clave" aria-pressed="false">Ver</button>
+      </div>
+      <p class="error" id="error" role="alert"></p>
+      <button type="submit" class="entrar" id="entrar">Entrar</button>
+    </form>
+  </section>
+
+  <section id="paso-dentro" hidden aria-labelledby="t2">
+    <p class="kicker ok">Pase activo en este navegador</p>
+    <h1 id="t2">¿A dónde quieres ir?</h1>
+    <p class="lead">El pase dura 12 horas. Cada sitio se abre aunque esté en mantenimiento.</p>
+    <nav class="destinos" id="destinos" aria-label="Sitios"></nav>
+    <button type="button" class="salir" id="salir">Quitar el pase de este navegador</button>
+  </section>
+</main>
+<script src="acceso.js?v=1"></script>
+</body>
+</html>
