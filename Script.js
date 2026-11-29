@@ -14,16 +14,36 @@
     setTimeout(() => window.location.reload(), 700);
   });
 
-  // ---------- Estado de cada canal (editar aquí) ----------
-  //  estado: 'ok' (activo) · 'warn' (en mantenimiento) · 'fail' (sin servicio)
-  const ESTADO = [
-    { canal: 'App LoEntrego', estado: 'warn', texto: 'En mantenimiento' },
-    { canal: 'Página web', estado: 'ok', texto: 'Activa' },
-    { canal: 'Operación', estado: 'ok', texto: 'Funcionando' },
-    { canal: 'Atención', estado: 'ok', texto: 'Correo activo' },
-  ];
+  // ---------- Estado de cada canal, regreso estimado y correo ----------
+  //  En loentrego.com salen de la base (GET /api/publico/info): se cambian en el panel de sistema
+  //  (Canales, Mantenimiento, Contacto). Si no se pueden leer, la lista de canales no se muestra.
+  //  Fuera del dominio real (GitHub Pages) se ve un ejemplo para revisar el diseño.
+  //  estado: 'ok' (activo) · 'warn' (intermitente o en mantenimiento) · 'fail' (sin servicio)
+  const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const REAL = /(^|\.)loentrego\.com$/.test(location.hostname);
+  const SITIO = /^app\./.test(location.hostname) ? 'app' : /^admin\./.test(location.hostname) ? 'admin' : 'web';
   const lista = $('service');
-  if (lista) lista.innerHTML = ESTADO.map((c) => `<li><span class="svc-dot ${c.estado}" aria-hidden="true"></span><span><b>${c.canal}</b><small>${c.texto}</small></span></li>`).join('');
+  const pintarCanales = (canales) => {
+    if (!lista) return;
+    lista.hidden = !canales.length;
+    lista.innerHTML = canales.map((c) => `<li><span class="svc-dot ${esc(c.estado)}" aria-hidden="true"></span><span><b>${esc(c.canal)}</b><small>${esc(c.texto)}</small></span></li>`).join('');
+  };
+  const datos = REAL
+    ? fetch(`/api/publico/info?sitio=${SITIO}`).then((r) => (r.ok ? r.json() : Promise.reject())).catch(() => null)
+    : Promise.resolve({ canales: [
+      { canal: 'App LoEntrego', estado: 'warn', texto: 'En mantenimiento' },
+      { canal: 'Página web', estado: 'ok', texto: 'Activa' },
+      { canal: 'Operación', estado: 'ok', texto: 'Funcionando' },
+      { canal: 'Atención', estado: 'ok', texto: 'Correo activo' }] });
+  if (lista) lista.hidden = true;
+  datos.then((d) => {
+    pintarCanales((d && d.canales) || []);
+    const correo = d && d.correos && d.correos.general;
+    if (correo) document.querySelectorAll('a[href^="mailto:"]').forEach((a) => { a.href = 'mailto:' + correo; a.textContent = correo; });
+    if (d && d.mantenimiento && d.mantenimiento.regreso) regreso(d.mantenimiento.regreso);
+    const msg = d && d.mantenimiento && d.mantenimiento.mensaje;
+    if (msg && document.querySelector('.lead')) document.querySelector('.lead').textContent = msg;
+  });
 
   // ---------- Acceso del equipo ----------
   //  Con la clave correcta deja la cookie le_paso (12 h) y recarga: Nginx la reconoce y muestra el
@@ -63,9 +83,12 @@
     setTimeout(() => window.location.reload(), 300);
   });
 
+  // Regreso estimado: el que diga la base (mantenimiento programado) o, si no, data-regreso del HTML
   const page = document.querySelector('.page');
-  const crudo = (page?.dataset.regreso || '').trim();
-  if (!crudo) return;
+  const crudoHtml = (page?.dataset.regreso || '').trim();
+  if (crudoHtml) regreso(crudoHtml);
+  function regreso(crudo) {
+  if (page.classList.contains('con-hora')) return;
   const fin = new Date(/[zZ]|[+-]\d\d:?\d\d$/.test(crudo) ? crudo : crudo + '-05:00');
   if (isNaN(fin)) return;
 
@@ -92,4 +115,5 @@
     setTimeout(tic, 1000);
   };
   tic();
+  }
 })();
