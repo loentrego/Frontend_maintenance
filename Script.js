@@ -46,7 +46,7 @@
   });
 
   // ---------- Acceso del equipo ----------
-  //  Con la clave correcta deja la cookie le_paso (12 h) y recarga: Nginx la reconoce y muestra el
+  //  Con la clave correcta deja la cookie le_paso (30 días) y recarga: Nginx la reconoce y muestra el
   //  sistema real en vez de esta página (en web, app y admin, porque la cookie es de loentrego.com).
   const VERIFICA = '17f158cab1762e7a90df354f71ec388a0c6b91cae11855b4ff3c61ffa498f878';   // sha256('loentrego-verifica:' + clave)
   const sha256 = async (t) => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t))), (x) => x.toString(16).padStart(2, '0')).join('');
@@ -78,7 +78,7 @@
     const pase = await sha256('loentrego-paso:' + campo.value);
     campo.value = '';
     const dominio = location.hostname.endsWith('loentrego.com') ? '; domain=.loentrego.com' : '';
-    document.cookie = `le_paso=${pase}; path=/; max-age=${12 * 3600}; samesite=lax${dominio}${location.protocol === 'https:' ? '; secure' : ''}`;
+    document.cookie = `le_paso=${pase}; path=/; max-age=${30 * 24 * 3600}; samesite=lax${dominio}${location.protocol === 'https:' ? '; secure' : ''}`;
     err.textContent = 'Entrando…'; err.classList.add('ok');
     setTimeout(() => window.location.reload(), 300);
   });
